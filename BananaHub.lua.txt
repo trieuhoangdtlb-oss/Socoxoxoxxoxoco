@@ -1,0 +1,120 @@
+local function Security()
+    local g = getmetatable(game)
+    setreadonly(g, false)
+    local old = g.__namecall
+    g.__namecall = newcclosure(function(self, ...)
+        local method = getnamecallmethod()
+        if method == "Kick" or method == "kick" then return nil end
+        return old(self, ...)
+    end)
+end
+task.spawn(Security)
+
+getgenv().Config = getgenv().Config or {}
+
+-- Hàm cập nhật logic (Sửa lỗi đồng bộ)
+local function UpdateSetting(key, value)
+    getgenv().Config[key] = value
+    
+    local Map = {
+        ["Auto Đảo Kitsune"] = "AutoKitsune",
+        ["Auto Đảo Rồng"] = "AutoDragonIsland",
+        ["Farm Đảo Bí Ẩn"] = "AutoMirage",
+        ["Auto Raid (Qua Ải)"] = "AutoRaid",
+        ["Auto Thức Tỉnh"] = "AutoAwaken",
+        ["Auto Mua Chip"] = "AutoBuyChip",
+        ["Đánh Nhanh"] = "FastAttack",
+        ["Farm Level"] = "AutoFarmLevel"
+    }
+    
+    if Map[key] then
+        getgenv()[Map[key]] = value
+    end
+end
+
+-- UI Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LieuHup_Fixed"
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local MainBtn = Instance.new("TextButton")
+MainBtn.Size = UDim2.new(0, 60, 0, 60)
+MainBtn.Position = UDim2.new(0, 15, 0.5, -30)
+MainBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MainBtn.BackgroundTransparency = 0.3
+MainBtn.Text = "🐱"
+MainBtn.Parent = ScreenGui
+Instance.new("UICorner", MainBtn).CornerRadius = UDim.new(1, 0)
+MainBtn.Draggable = true -- Lưu ý: Draggable cũ đôi khi lỗi trên mobile mới
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 240, 0, 400)
+Frame.Position = UDim2.new(0, 85, 0.5, -200)
+Frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Frame.BackgroundTransparency = 0.4
+Frame.Visible = false
+Frame.Parent = ScreenGui
+Instance.new("UICorner", Frame)
+
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, 0, 1, -50)
+Scroll.Position = UDim2.new(0, 0, 0, 45)
+Scroll.BackgroundTransparency = 1
+Scroll.CanvasSize = UDim2.new(0, 0, 2.5, 0)
+Scroll.ScrollBarThickness = 2
+Scroll.Parent = Frame
+
+Instance.new("UIListLayout", Scroll).HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function CreateToggle(name, icon)
+    local Container = Instance.new("Frame")
+    Container.Size = UDim2.new(0.9, 0, 0, 35)
+    Container.BackgroundTransparency = 0.7
+    Container.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Container.Parent = Scroll
+    Instance.new("UICorner", Container)
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.7, 0, 1, 0)
+    Label.Text = icon .. " " .. name
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.BackgroundTransparency = 1
+    Label.TextSize = 10
+    Label.Parent = Container
+
+    local Box = Instance.new("TextButton")
+    Box.Size = UDim2.new(0, 18, 0, 18)
+    Box.Position = UDim2.new(0.8, 0, 0.2, 0)
+    Box.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Box.BackgroundTransparency = 0.5
+    Box.Text = ""
+    Box.Parent = Container
+    Instance.new("UICorner", Box)
+
+  MouseButton1Click:Connect(function()
+        local state = not getgenv().Config[name]
+        UpdateSetting(name, state)
+        Box.BackgroundTransparency = state and 0 or 0.5
+        Box.Text = state and "✔" or ""
+    end)
+end
+
+CreateToggle("Farm Level", "⚔️")
+CreateToggle("Đánh Nhanh", "⚡")
+CreateToggle("Auto Đảo Kitsune", "🦊")
+CreateToggle("Auto Raid (Qua Ải)", "🏮")
+
+MainBtn.MouseButton1Click:Connect(function()
+    Frame.Visible = not Frame.Visible
+end)
+
+-- LOAD SCRIPT (Đã sửa link chuẩn)
+task.spawn(function()
+    local function SafeLoad(url) pcall(function() loadstring(game:HttpGet(url))() end) end
+    if game.PlaceId == 2753915549 or game.PlaceId == 4442272183 or game.PlaceId == 7449423635 then
+        SafeLoad("https://raw.githubusercontent.com")
+    else
+        SafeLoad("https://raw.githubusercontent.com")
+    end
+end)
+
